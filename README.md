@@ -2,39 +2,8 @@
 
 # Gabriel Vanderlinde
 
-**Software Developer · TypeScript · NestJS · Java · Agile**
+`Software Developer` · `TypeScript` · `NestJS` · `Java` · `Agile`
+
+<img width="100%" src="./assets/terminal_profile.gif?v=350f0660" alt="Minimal monochrome animated terminal profile" />
 
 </div>
-
-```text
-┌──────────────────────────────────────────────────────────────┐
-│  PROFILE                                                     │
-├──────────────────────────────────────────────────────────────┤
-│  Software Developer focused on building reliable,            │
-│  maintainable applications and continuously learning.        │
-└──────────────────────────────────────────────────────────────┘
-```
-
-```bash
-$ cat tech-stack.txt
-```
-```text
-Backend   : TypeScript, Node.js, NestJS, Java, Spring Boot
-Frontend  : React
-Tools     : Git, Docker, Linux, Azure DevOps
-```
-
-```bash
-$ cat current-focus.txt
-```
-```text
-- Software development and application architecture
-- Agile practices, Scrum ceremonies, and sprint coordination
-- Continuous learning and collaboration
-```
-
-```bash
-$ echo "Thanks for visiting."
-Thanks for visiting.
-$ _
-```
