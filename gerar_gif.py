@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a detailed ASCII portrait and animated terminal profile GIF."""
+"""Generate a minimal monochrome animated terminal profile GIF."""
 from __future__ import annotations
 import json
 import os
@@ -13,7 +13,6 @@ from urllib.request import Request, urlopen
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent
-ART = ROOT / "assets/portrait.txt"
 OUT = ROOT / "assets/terminal_profile.gif"
 USER = "GabrielVanderlinde"
 W, H = 1100, 850
@@ -25,7 +24,7 @@ CURSOR = "_"
 TYPE_STEP, TYPE_MS, BLINKS = 4, 45, 1
 CURSOR_MS, PAGE_PAUSE_MS = 70, 1600
 RAMP = " .,:;irsXA253hMHGS#9B&@"
-TEXT_X, TEXT_Y, TEXT_SIZE, LINE_HEIGHT = 48, 112, 14, 29
+TEXT_X, TEXT_Y, TEXT_SIZE, LINE_HEIGHT = 48, 112, 13, 27
 FONT_PATHS = (
     "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
     "/usr/share/fonts/truetype/liberation2/LiberationMono-Regular.ttf",
@@ -134,23 +133,6 @@ def load_font(size: int) -> ImageFont.ImageFont:
             pass
     return ImageFont.load_default()
 
-def load_ascii_portrait() -> list[str]:
-    """Load the human-readable character map derived from the supplied portrait."""
-    if not ART.exists():
-        raise SystemExit(f"Portrait character map not found: {ART}")
-    lines = ART.read_text(encoding="utf-8").splitlines()
-    while lines and not lines[-1].strip():
-        lines.pop()
-    max_columns = max((len(line) for line in lines), default=0)
-    if len(lines) != 100 or max_columns < 150:
-        raise SystemExit(
-            f"Unexpected portrait map dimensions: {len(lines)} rows, {max_columns} columns"
-        )
-    invalid = set("".join(lines)) - set(RAMP)
-    if invalid:
-        raise SystemExit(f"Portrait map has unsupported characters: {''.join(sorted(invalid))}")
-    return lines
-
 def make_base() -> Image.Image:
     """Create a clean monochrome terminal canvas without a portrait or photo."""
     image = Image.new("RGB", (W, H), (10, 10, 10))
@@ -191,6 +173,9 @@ def make_base() -> Image.Image:
 
 def draw_line(draw: ImageDraw.ImageDraw, x: int, y: int, text: str,
               font: ImageFont.ImageFont, count: int | None = None) -> float:
+    # Keep every animated row inside the left terminal pane; never overlap the status sidebar.
+    max_chars = 76
+    text = text if len(text) <= max_chars else text[:max_chars - 3] + "..."
     shown = text if count is None else text[:count]
     draw.text((x, y), "$ ", font=font, fill=PROMPT)
     cursor_x = x + draw.textlength("$ ", font=font)
