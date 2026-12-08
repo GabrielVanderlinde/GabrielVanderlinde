@@ -1,5 +1,16 @@
-<div align="center">
+# Gabriel Vanderlinde
 
-<img width="100%" src="./assets/terminal_profile.gif?v=365fc5dd" alt="Gabriel Vanderlinde — grayscale ASCII portrait with Tactical Green terminal"/>
+Software Developer focused on building reliable, maintainable applications and continuously improving through hands-on development.
 
-</div>
+### Tech Stack
+- **Backend:** TypeScript, Node.js, NestJS, Java, Spring Boot
+- **Frontend:** React
+- **Tools:** Git, Docker, Linux, Azure DevOps
+
+### Current Focus
+- Software development and application architecture
+- Agile practices, Scrum ceremonies, and sprint coordination
+- Continuous learning and collaboration
+
+---
+
