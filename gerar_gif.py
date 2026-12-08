@@ -16,16 +16,16 @@ ROOT = Path(__file__).resolve().parent
 ART = ROOT / "assets/portrait.txt"
 OUT = ROOT / "assets/terminal_profile.gif"
 USER = "GabrielVanderlinde"
-W, H = 1100, 1340
+W, H = 1100, 850
 # Tactical Green palette: charcoal, military green, olive, and soft gray.
 BG, BORDER = (12, 12, 12), (68, 68, 68)  # Neutral grayscale outside the terminal
-PROMPT, LABEL, VALUE, TEXT = (86, 122, 70), (163, 177, 138), (210, 213, 206), (210, 213, 206)
-ACCENT = (163, 177, 138)  # #A3B18A
+PROMPT, LABEL, VALUE, TEXT = (220, 220, 220), (150, 150, 150), (205, 205, 205), (220, 220, 220)
+ACCENT = (225, 225, 225)
 CURSOR = "_"
 TYPE_STEP, TYPE_MS, BLINKS = 4, 45, 1
 CURSOR_MS, PAGE_PAUSE_MS = 70, 1600
 RAMP = " .,:;irsXA253hMHGS#9B&@"
-TEXT_X, TEXT_Y, TEXT_SIZE, LINE_HEIGHT = 52, 782, 13, 28
+TEXT_X, TEXT_Y, TEXT_SIZE, LINE_HEIGHT = 48, 112, 14, 29
 FONT_PATHS = (
     "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
     "/usr/share/fonts/truetype/liberation2/LiberationMono-Regular.ttf",
@@ -151,116 +151,44 @@ def load_ascii_portrait() -> list[str]:
         raise SystemExit(f"Portrait map has unsupported characters: {''.join(sorted(invalid))}")
     return lines
 
-def make_base(art: list[str]) -> Image.Image:
-    """Stack the detailed ASCII portrait above a monochrome animated terminal."""
-    image = Image.new("RGB", (W, H), BG)
+def make_base() -> Image.Image:
+    """Create a clean monochrome terminal canvas without a portrait or photo."""
+    image = Image.new("RGB", (W, H), (10, 10, 10))
     draw = ImageDraw.Draw(image)
 
-    # Subtle outer frame and charcoal-green scan lines keep the design restrained.
-    draw.rounded_rectangle((12, 10, W - 13, H - 10), radius=13, outline=BORDER, width=1)
-    for y in range(20, H - 18, 5):
-        draw.line((20, y, W - 20, y), fill=(15, 15, 15), width=1)
+    # Minimal terminal frame, grayscale window controls, and restrained separators.
+    draw.rounded_rectangle((18, 18, W - 18, H - 18), radius=12, outline=(72, 72, 72), width=1)
+    draw.rounded_rectangle((20, 20, W - 20, 76), radius=10, fill=(22, 22, 22))
+    draw.rectangle((20, 50, W - 20, 76), fill=(22, 22, 22))
 
-    # Portrait section: render the supplied high-detail character map centered above the terminal.
-    portrait_font = load_font(5)
-    cell_w = draw.textlength("M", font=portrait_font)
-    row_step = 5.55
-    max_columns = max((len(line) for line in art), default=0)
-    portrait_width = max_columns * cell_w
-    portrait_x = max(18, (W - portrait_width) / 2)
-    portrait_y = 27
-    ramp_max = len(RAMP) - 1
+    for x, shade in ((40, 150), (58, 185), (76, 220)):
+        draw.ellipse((x, 42, x + 9, 51), fill=(shade, shade, shade))
 
-    for row_index, line in enumerate(art):
-        y = portrait_y + row_index * row_step
-        for col_index, char in enumerate(line):
-            if char == " ":
-                continue
-            level = RAMP.find(char)
-            if level < 0:
-                continue
-            shade = int(60 + (level / ramp_max) * 190)
-            draw.text(
-                (portrait_x + col_index * cell_w, y),
-                char,
-                font=portrait_font,
-                fill=(shade, shade, shade),
-            )
+    draw.text((100, 36), "gabriel@vanderlinde: ~/portfolio — zsh", font=load_font(14), fill=(220, 220, 220))
+    draw.line((28, 78, W - 28, 78), fill=(58, 58, 58), width=1)
 
-    draw.text((28, 598), "ASCII PORTRAIT  /  GRAYSCALE RENDER", font=load_font(9), fill=(112, 116, 124))
-    draw.line((24, 633, W - 24, 633), fill=(51, 51, 51), width=1)
+    # Small monochrome status panel, visually secondary to the terminal output.
+    panel_x, panel_y, panel_w = 760, 105, 300
+    draw.rounded_rectangle((panel_x, panel_y, panel_x + panel_w, H - 48),
+                           radius=8, fill=(17, 17, 17), outline=(58, 58, 58), width=1)
+    small, medium = load_font(11), load_font(13)
+    muted, bright = (145, 145, 145), (215, 215, 215)
+    draw.text((panel_x + 18, panel_y + 20), "SYSTEM STATUS", font=small, fill=bright)
+    draw.line((panel_x + 16, panel_y + 43, panel_x + panel_w - 16, panel_y + 43), fill=(55, 55, 55), width=1)
+    draw.text((panel_x + 18, panel_y + 62), "ONLINE", font=medium, fill=bright)
+    draw.text((panel_x + 18, panel_y + 100), "STACK", font=small, fill=muted)
+    draw.text((panel_x + 18, panel_y + 121), "TS / NESTJS / JAVA", font=medium, fill=bright)
+    draw.text((panel_x + 18, panel_y + 145), "SPRING BOOT / REACT", font=medium, fill=bright)
+    draw.text((panel_x + 18, panel_y + 190), "FOCUS", font=small, fill=muted)
+    draw.text((panel_x + 18, panel_y + 211), "SOFTWARE / AGILE", font=medium, fill=bright)
+    draw.text((panel_x + 18, panel_y + 247), "LOCATION", font=small, fill=muted)
+    draw.text((panel_x + 18, panel_y + 268), "BLUMENAU, SC / BR", font=medium, fill=bright)
+    draw.line((panel_x + 16, H - 91, panel_x + panel_w - 16, H - 91), fill=(55, 55, 55), width=1)
+    draw.text((panel_x + 18, H - 72), "MONOCHROME  •  LOOP: ON", font=small, fill=muted)
 
-    # Terminal sits beneath the portrait in its own window frame.
-    tx, ty, tr, tb = 28, 657, W - 28, H - 22
-    draw.rounded_rectangle((tx, ty, tr, tb), radius=10, outline=(79, 94, 70), width=1)
-    draw.rounded_rectangle((tx + 2, ty + 2, tr - 2, ty + 53), radius=8, fill=(23, 28, 23))
-    draw.rectangle((tx + 2, ty + 32, tr - 2, ty + 53), fill=(23, 28, 23))
-
-    # Window controls use shades of gray instead of the usual colored dots.
-    for x, shade in ((tx + 18, 145), (tx + 35, 180), (tx + 52, 218)):
-        draw.ellipse((x, ty + 18, x + 8, ty + 26), fill=(shade, shade, shade))
-    draw.text(
-        (tx + 72, ty + 13),
-        "gabriel@vanderlinde: ~/portfolio — zsh",
-        font=load_font(12),
-        fill=(210, 213, 206),
-    )
-    draw.line((tx + 14, ty + 54, tr - 14, ty + 54), fill=(56, 67, 49), width=1)
-
-    # Main terminal content on the left, fixed system panel on the right.
-    divider_x = 756
-    body_top = 735
-    draw.line((divider_x, body_top, divider_x, tb - 16), fill=(56, 67, 49), width=1)
-
-    sx, sw = 773, tr - 795
-    panel_bottom = tb - 17
-    draw.rounded_rectangle(
-        (sx, body_top + 2, sx + sw, panel_bottom),
-        radius=8,
-        fill=(18, 22, 18),
-        outline=(61, 74, 57),
-        width=1,
-    )
-
-    small = load_font(10)
-    medium = load_font(12)
-    muted = (123, 135, 109)  # muted olive
-    bright = (210, 213, 206)  # soft gray
-    rule = (56, 67, 49)
-
-    draw.text((sx + 18, 756), "SYSTEM OVERVIEW", font=small, fill=bright)
-    draw.line((sx + 17, 778, sx + sw - 17, 778), fill=rule, width=1)
-
-    draw.text((sx + 18, 795), "STATUS", font=small, fill=muted)
-    draw.text((sx + 18, 813), "ONLINE  ●", font=medium, fill=bright)
-
-    draw.text((sx + 18, 849), "CORE STACK", font=small, fill=muted)
-    draw.text((sx + 18, 868), "JAVA / SPRING", font=medium, fill=bright)
-    draw.text((sx + 18, 891), "TYPESCRIPT / NESTJS", font=medium, fill=bright)
-    draw.text((sx + 18, 914), "NODE.JS / SQL", font=medium, fill=bright)
-
-    draw.text((sx + 18, 950), "ENGINEERING FOCUS", font=small, fill=muted)
-    draw.text((sx + 18, 969), "REST APIs  •  TESTING", font=medium, fill=bright)
-    draw.text((sx + 18, 992), "OBSERVABILITY", font=medium, fill=bright)
-
-    draw.text((sx + 18, 1028), "LOCATION", font=small, fill=muted)
-    draw.text((sx + 18, 1047), "BLUMENAU, SC / BR", font=medium, fill=bright)
-
-    draw.line((sx + 17, 1084, sx + sw - 17, 1084), fill=rule, width=1)
-    draw.text((sx + 18, 1105), ">_ BUILDING THE FUTURE", font=medium, fill=bright)
-    draw.text((sx + 18, 1133), "CONTINUOUS LEARNING", font=small, fill=muted)
-    draw.text((sx + 18, 1153), "ALWAYS BUILDING", font=small, fill=muted)
-
-    # Small footer at the bottom of the terminal window.
-    footer_y = tb - 39
-    draw.line((tx + 14, footer_y - 14, tr - 14, footer_y - 14), fill=(43, 52, 40), width=1)
-    draw.text(
-        (tx + 18, footer_y),
-        "PROFILE STREAM  •  UTF-8  •  LOOP: ON",
-        font=load_font(9),
-        fill=(123, 135, 109),
-    )
+    draw.text((36, H - 44), "PROFILE STREAM  /  UTF-8  /  TERMINAL SESSION", font=load_font(10), fill=(130, 130, 130))
     return image
+
 def draw_line(draw: ImageDraw.ImageDraw, x: int, y: int, text: str,
               font: ImageFont.ImageFont, count: int | None = None) -> float:
     shown = text if count is None else text[:count]
@@ -306,17 +234,16 @@ def add_frame(frames: list[Image.Image], durations: list[int], base: Image.Image
         cursor_x = draw_line(draw, TEXT_X, y, active, font, count)
         if cursor:
             draw.text((cursor_x + 1, y), CURSOR, font=font, fill=PROMPT)
-    # Keep the portrait itself grayscale while retaining Tactical Green accents in the terminal UI.
+    # Keep the entire terminal animation strictly monochrome.
     frames.append(frame)
     durations.append(duration)
 
 def generate() -> None:
-    art = load_ascii_portrait()
-    base = make_base(art)
+    base = make_base()
     stats, stats_available = get_live_stats()
     boot_lines = [
         "[ OK ] terminal runtime initialized",
-        "[ OK ] high-detail ASCII portrait loaded",
+        "[ OK ] minimal terminal interface loaded",
         "[ OK ] profile modules loaded",
         "[ OK ] GitHub API connected" if stats_available else "[WARN] GitHub API unavailable; stats omitted",
         "SYSTEM ONLINE — READY",
