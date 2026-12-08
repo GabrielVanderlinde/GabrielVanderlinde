@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "assets/terminal_profile.gif"
 USER = "GabrielVanderlinde"
-W, H = 1100, 850
+W, H = 900, 700
 # Tactical Green palette: charcoal, military green, olive, and soft gray.
 BG, BORDER = (12, 12, 12), (68, 68, 68)  # Neutral grayscale outside the terminal
 PROMPT, LABEL, VALUE, TEXT = (220, 220, 220), (150, 150, 150), (205, 205, 205), (220, 220, 220)
@@ -150,7 +150,7 @@ def make_base() -> Image.Image:
     draw.line((28, 78, W - 28, 78), fill=(58, 58, 58), width=1)
 
     # Small monochrome status panel, visually secondary to the terminal output.
-    panel_x, panel_y, panel_w = 760, 105, 300
+    panel_x, panel_y, panel_w = 620, 105, 240
     draw.rounded_rectangle((panel_x, panel_y, panel_x + panel_w, H - 48),
                            radius=8, fill=(17, 17, 17), outline=(58, 58, 58), width=1)
     small, medium = load_font(11), load_font(13)
@@ -174,7 +174,7 @@ def make_base() -> Image.Image:
 def draw_line(draw: ImageDraw.ImageDraw, x: int, y: int, text: str,
               font: ImageFont.ImageFont, count: int | None = None) -> float:
     # Keep every animated row inside the left terminal pane; never overlap the status sidebar.
-    max_chars = 76
+    max_chars = 54
     text = text if len(text) <= max_chars else text[:max_chars - 3] + "..."
     shown = text if count is None else text[:count]
     draw.text((x, y), "$ ", font=font, fill=PROMPT)
